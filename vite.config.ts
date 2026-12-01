@@ -19,17 +19,12 @@ export default defineConfig(() => {
           './ClubWorkspaceEntry': './src/mfe/ClubWorkspaceEntry.tsx',
           './ReadingProgressEntry': './src/mfe/ReadingProgressEntry.tsx',
           './mount': './src/mfe/index.ts',
+          './mountEntries': './src/mfe/mountEntries.tsx',
           './supabaseClient': './src/lib/supabase.ts',
           './types': './src/types/bookClub.ts',
         },
-        shared: {
-          react: { singleton: true },
-          'react-dom': { singleton: true },
-          '@mui/material': { singleton: true },
-          '@emotion/react': { singleton: true },
-          '@emotion/styled': { singleton: true },
-          '@supabase/supabase-js': { singleton: true },
-        },
+        // No shared singletons: the club keeps its own React 19, MUI 9 and Emotion,
+        // so the host's React 18 never renders the club's hooks.
       }),
       {
         name: 'copy-unbundled-src-assets',
@@ -56,14 +51,14 @@ export default defineConfig(() => {
       target: 'esnext',
     },
     server: {
-      port: 3000,
+      port: 3001,
       host: '0.0.0.0',
       cors: true,
       hmr: process.env.DISABLE_HMR !== 'true',
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },
     preview: {
-      port: 3000,
+      port: 3001,
       host: '0.0.0.0',
       cors: true,
     },

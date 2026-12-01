@@ -25,7 +25,7 @@ export default defineConfig({
         folio_circle_mfe: {
           type: 'module',
           name: 'folio_circle_mfe',
-          entry: 'http://localhost:3000/remoteEntry.js',
+          entry: 'http://localhost:3001/remoteEntry.js',
         },
       },
       shared: {

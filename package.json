@@ -9,6 +9,7 @@
     "./ClubDirectoryEntry": "./src/mfe/ClubDirectoryEntry.tsx",
     "./ClubWorkspaceEntry": "./src/mfe/ClubWorkspaceEntry.tsx",
     "./ReadingProgressEntry": "./src/mfe/ReadingProgressEntry.tsx",
+    "./mountEntries": "./src/mfe/mountEntries.tsx",
     "./supabaseClient": "./src/lib/supabase.ts",
     "./types": "./src/types/bookClub.ts"
   },
@@ -20,6 +21,7 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
+    "@emotion/cache": "^11.14.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@google/genai": "^2.4.0",
