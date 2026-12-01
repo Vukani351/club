@@ -6,6 +6,9 @@
   "exports": {
     ".": "./src/mfe/index.ts",
     "./BookClubMfe": "./src/mfe/BookClubMfe.tsx",
+    "./ClubDirectoryEntry": "./src/mfe/ClubDirectoryEntry.tsx",
+    "./ClubWorkspaceEntry": "./src/mfe/ClubWorkspaceEntry.tsx",
+    "./ReadingProgressEntry": "./src/mfe/ReadingProgressEntry.tsx",
     "./supabaseClient": "./src/lib/supabase.ts",
     "./types": "./src/types/bookClub.ts"
   },

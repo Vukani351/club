@@ -41,7 +41,7 @@ interface ClubSidebarProps {
   onOpenJoinModal: () => void;
   onOpenAddBookModal: () => void;
   onOpenLibraryBook?: (externalId: string, title: string) => void;
-  onOpenConfigTab: () => void;
+  onOpenConfigTab?: () => void;
 }
 
 export function ClubSidebar({
@@ -322,9 +322,11 @@ export function ClubSidebar({
               {backendMode === 'supabase' ? 'Supabase RLS + Realtime' : 'Browser Sync (Supabase Ready)'}
             </Typography>
           </Stack>
-          <Button size="small" onClick={onOpenConfigTab} sx={{ fontSize: 11, minWidth: 0, p: 0 }}>
-            Config
-          </Button>
+          {!isShellControlled && onOpenConfigTab && (
+            <Button size="small" onClick={onOpenConfigTab} sx={{ fontSize: 11, minWidth: 0, p: 0 }}>
+              Config
+            </Button>
+          )}
         </Stack>
       </Box>
     </Box>

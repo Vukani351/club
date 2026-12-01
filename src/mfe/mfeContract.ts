@@ -5,10 +5,14 @@ export const MFE_MANIFEST = {
   name: 'Folio Circle',
   exposes: {
     './BookClubMfe': './src/mfe/BookClubMfe.tsx',
+    './ClubDirectoryEntry': './src/mfe/ClubDirectoryEntry.tsx',
+    './ClubWorkspaceEntry': './src/mfe/ClubWorkspaceEntry.tsx',
+    './ReadingProgressEntry': './src/mfe/ReadingProgressEntry.tsx',
     './supabaseClient': './src/lib/supabase.ts',
     './types': './src/types/bookClub.ts',
   },
   customEvents: [
+    'folio-circle:club-opened',
     'folio-circle:club-changed',
     'folio-circle:discussion-created',
     'folio-circle:progress-updated',

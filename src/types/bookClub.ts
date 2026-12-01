@@ -105,6 +105,7 @@ export interface MfeShellUser {
 }
 
 export type MfeHostEvent =
+  | { type: 'folio-circle:club-opened'; payload: { clubId: string; clubName: string } }
   | { type: 'folio-circle:club-changed'; payload: { clubId: string; clubName: string } }
   | { type: 'folio-circle:discussion-created'; payload: { discussion: ChapterDiscussion } }
   | { type: 'folio-circle:progress-updated'; payload: { readingLog: ReadingLog } }
@@ -131,3 +132,13 @@ export interface MfeShellProps {
   /** Callback to emit MFE lifecycle and domain events to the host shell */
   onHostEvent?: (event: MfeHostEvent) => void;
 }
+
+/** Props shared by every screen entry point (directory, workspace, reading progress). */
+export interface MfeEntryProps {
+  shellUser?: MfeShellUser;
+  supabaseClient?: unknown;
+  embedded?: boolean;
+  onHostEvent?: (event: MfeHostEvent) => void;
+}
+
+export type MfeInitialLibraryBook = NonNullable<MfeShellProps['initialLibraryBook']>;

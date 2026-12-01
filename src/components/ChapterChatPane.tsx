@@ -46,7 +46,7 @@ interface ChapterChatPaneProps {
     replyToId?: string;
   }) => Promise<void>;
   onOpenNewDiscussionModal: () => void;
-  onOpenProgressTab: () => void;
+  onOpenProgressTab?: () => void;
   onJoinClub: (clubId: string) => Promise<void>;
 }
 
@@ -256,22 +256,24 @@ export function ChapterChatPane({
             )}
           </Box>
 
-          <Button
-            variant="outlined"
-            size="small"
-            startIcon={<BookmarkBorderIcon sx={{ fontSize: 16, color: 'primary.main' }} />}
-            onClick={onOpenProgressTab}
-            sx={{
-              borderColor: '#D8D2C5',
-              bgcolor: '#FBF9F5',
-              color: 'text.primary',
-              fontSize: 12,
-            }}
-          >
-            {userReadingLog
-              ? `My pace: Ch. ${userReadingLog.currentChapter} (${Math.round(userReadingLog.percentComplete)}%)`
-              : 'Log my pace'}
-          </Button>
+          {onOpenProgressTab && (
+            <Button
+              variant="outlined"
+              size="small"
+              startIcon={<BookmarkBorderIcon sx={{ fontSize: 16, color: 'primary.main' }} />}
+              onClick={onOpenProgressTab}
+              sx={{
+                borderColor: '#D8D2C5',
+                bgcolor: '#FBF9F5',
+                color: 'text.primary',
+                fontSize: 12,
+              }}
+            >
+              {userReadingLog
+                ? `My pace: Ch. ${userReadingLog.currentChapter} (${Math.round(userReadingLog.percentComplete)}%)`
+                : 'Log my pace'}
+            </Button>
+          )}
         </Stack>
       </Box>
 

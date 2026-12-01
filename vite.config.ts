@@ -15,6 +15,9 @@ export default defineConfig(() => {
         dts: false,
         exposes: {
           './BookClubMfe': './src/mfe/BookClubMfe.tsx',
+          './ClubDirectoryEntry': './src/mfe/ClubDirectoryEntry.tsx',
+          './ClubWorkspaceEntry': './src/mfe/ClubWorkspaceEntry.tsx',
+          './ReadingProgressEntry': './src/mfe/ReadingProgressEntry.tsx',
           './mount': './src/mfe/index.ts',
           './supabaseClient': './src/lib/supabase.ts',
           './types': './src/types/bookClub.ts',

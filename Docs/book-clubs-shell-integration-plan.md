@@ -78,3 +78,22 @@ Keep the club on React 19 and `@module-federation/vite`. In `Library UI`, load i
 - Connect shell login to Supabase access. The MFE accepts an optional Supabase client, but doesn’t currently accept a shell token provider or create an authenticated client from one. The database’s row-level security requires that authenticated identity to match the user ID.
 - Resolve the federation compatibility issue. The integration plan notes that the host and MFE use different React, Vite, and federation versions. That needs a small loading/isolation spike before we know whether the current setup will work smoothly.
 - Add routes, navigation, and event handling in the host, then test the full flow with real users and Supabase.
+
+## 1000-user capacity and chat considerations
+
+The current implementation is not yet verified for 1000 concurrent users. It can support multiple authenticated users through Supabase, but capacity depends on the selected Supabase plan, database and Realtime limits, traffic patterns, and production hosting. Do not promise this concurrency target until it has been tested under representative load.
+
+### Current chat flow
+- The client inserts each message into Supabase `discussion_messages`; row-level security restricts reads and writes to club members.
+- Supabase Realtime publishes inserted messages to connected clients, which add them to the shared in-memory store.
+- The current Realtime subscription listens broadly for messages across clubs and discussions rather than only the active discussion.
+- Without Supabase configuration, preview data is local to the browser; `BroadcastChannel` only synchronizes tabs on the same device and is not shared multi-user chat.
+
+### Work required before a 1000-concurrent-user target
+1. Verify the chosen Supabase project’s connection, database, and Realtime limits and provision a production plan with appropriate headroom.
+2. Paginate and scope initial data queries. The current snapshot fetch loads all rows, including all messages, into each client; use bounded, ordered history pages and load older messages on demand.
+3. Scope or filter Realtime subscriptions to the active club/discussion where supported, and ensure channel lifecycle is cleaned up when users navigate or disconnect.
+4. Add message retention/archival and operational monitoring for database load, Realtime connections, event throughput, errors, and latency as usage grows.
+5. Run a staged load test with realistic concurrent connections, message rates, and reconnect behavior. Measure send-to-display latency and error rates, and adjust Supabase capacity and query/subscription design based on results.
+
+Treat 1000 registered accounts and 1000 simultaneous active users as different requirements; validate the latter explicitly.
