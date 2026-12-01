@@ -534,7 +534,6 @@ export function BookClubMfe({
             </Toolbar>
           </AppBar>
 
-          {/* Main Workspace */}
           <Box
             sx={{
               flex: 1,

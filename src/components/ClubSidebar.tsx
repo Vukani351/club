@@ -158,7 +158,6 @@ export function ClubSidebar({
           </List>
         </Box>
 
-        {/* Active Book & Collective Pace */}
         {activeClub && (
           <Box sx={{ pt: 2.5, borderTop: '1px solid #E4E0D8' }}>
             <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', mb: 1.5 }}>

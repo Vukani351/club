@@ -28,8 +28,6 @@ export default defineConfig(() => {
           '@supabase/supabase-js': { singleton: true },
         },
       }),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." still resolve in production builds.
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',

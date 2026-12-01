@@ -2,7 +2,7 @@
 
 Folio Circle is a Supabase-backed book club application and micro-frontend for a library shell. It lets readers create or join clubs, organize club books, discuss chapters, and track personal and collective reading progress.
 
-The app can run by itself at `http://localhost:30001`, or it can be mounted inside another application through Module Federation. It also includes a browser-only preview mode when Supabase credentials are not configured.
+The app can run by itself at `http://localhost:3001`, or it can be mounted inside another application through Module Federation. It also includes a browser-only preview mode when Supabase credentials are not configured.
 
 ## Features
 
@@ -100,7 +100,7 @@ npm run dev
 Open:
 
 ```text
-http://localhost:30001
+http://localhost:3001
 ```
 
 Without valid Supabase environment variables, the app starts in local preview mode and data remains in the browser.
@@ -109,7 +109,7 @@ Without valid Supabase environment variables, the app starts in local preview mo
 
 | Command | Description |
 | --- | --- |
-| `npm run dev` | Start the standalone app and federation remote on port 30001 |
+| `npm run dev` | Start the standalone app and federation remote on port 3001 |
 | `npm run build` | Create a production build in `dist/` |
 | `npm run preview` | Preview the production build |
 | `npm run lint` | Run TypeScript checks with `tsc --noEmit` |
@@ -126,7 +126,7 @@ For shell integration, a library-shell backend should bridge its authenticated l
 A development build exposes the remote entry at:
 
 ```text
-http://localhost:30001/remoteEntry.js
+http://localhost:3001/remoteEntry.js
 ```
 
 The available named exports include:
@@ -172,4 +172,4 @@ Verify that the tables are included in the Supabase Realtime publication and tha
 
 ### The federation remote cannot load
 
-Use `http://localhost:30001/remoteEntry.js` during development, and ensure the remote and host allow the required origins. Rebuild after changes to `vite.config.ts` or federated exports.
+Use `http://localhost:3001/remoteEntry.js` during development, and ensure the remote and host allow the required origins. Rebuild after changes to `vite.config.ts` or federated exports.

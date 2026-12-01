@@ -66,8 +66,15 @@ Keep the club on React 19 and `@module-federation/vite`. In `Library UI`, load i
 ## Verification
 - `club`: `npm run lint` and `npm run build`. Standalone `npm run dev` still works.
 - Backend: call `POST /club-auth/token` with a valid Library UI token and without one (expect 401). Decode the returned JWT and check `sub`, `aud` and `exp`. Call it twice for the same user and check that the uuid is the same.
-- End to end: start `library-backend`, `club` (port 30001) and `Library UI` (port 8080). Log in, then:
+- End to end: start `library-backend`, `club` (port 3001) and `Library UI` (port 8080). Log in, then:
   - Open `/clubs`, create a club, and join it from a second user in another browser profile.
   - Open the workspace, post a message, and check that it appears for both users in realtime.
   - Save progress at `/reading-progress`, and check the row in Supabase `reading_logs` is owned by the right uuid.
   - Check the host page's styles are unchanged and the browser console has no federation errors.
+
+## Work still needed
+- Split out the three screen entry points for Directory, Workspace, and Reading Progress. The components they render already exist, so this is mainly wiring and state management.
+- Pass shell identity through properly. shellUser currently accepts an ID and display name, but there’s no thumbnail field. The MFE also needs a valid Supabase identity—not just a name or picture—to perform database actions.
+- Connect shell login to Supabase access. The MFE accepts an optional Supabase client, but doesn’t currently accept a shell token provider or create an authenticated client from one. The database’s row-level security requires that authenticated identity to match the user ID.
+- Resolve the federation compatibility issue. The integration plan notes that the host and MFE use different React, Vite, and federation versions. That needs a small loading/isolation spike before we know whether the current setup will work smoothly.
+- Add routes, navigation, and event handling in the host, then test the full flow with real users and Supabase.
