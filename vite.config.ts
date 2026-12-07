@@ -10,7 +10,7 @@ export default defineConfig(() => {
       react(),
       federation({
         name: 'folio_circle_mfe',
-        filename: 'remoteEntry.js',
+        filename: 'assets/remoteEntry.js',
         manifest: true,
         dts: false,
         exposes: {
@@ -23,8 +23,6 @@ export default defineConfig(() => {
           './supabaseClient': './src/lib/supabase.ts',
           './types': './src/types/bookClub.ts',
         },
-        // No shared singletons: the club keeps its own React 19, MUI 9 and Emotion,
-        // so the host's React 18 never renders the club's hooks.
       }),
       {
         name: 'copy-unbundled-src-assets',

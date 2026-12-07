@@ -3,7 +3,7 @@
  * Library Shell application consuming Folio Circle.
  *
  * Remote entry emitted by this MFE:
- *   /remoteEntry.js  (name: "folio_circle_mfe")
+ *   /assets/remoteEntry.js  (name: "folio_circle_mfe")
  *
  * Exposed modules:
  *   - folio_circle_mfe/BookClubMfe   (React component - default & named export)
@@ -25,7 +25,7 @@ export default defineConfig({
         folio_circle_mfe: {
           type: 'module',
           name: 'folio_circle_mfe',
-          entry: 'http://localhost:3001/remoteEntry.js',
+          entry: 'http://localhost:3001/assets/remoteEntry.js',
         },
       },
       shared: {
