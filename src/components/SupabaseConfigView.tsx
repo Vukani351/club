@@ -94,7 +94,7 @@ export function SupabaseConfigView({
             Supabase & Micro-Frontend Configuration
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75, maxWidth: 680 }}>
-            Connect Folio Circle directly to your Supabase project for Postgres storage, Row Level Security, and Realtime chapter chat, or mount it inside your parent Library Shell.
+            Connect Book Club directly to your Supabase project for Postgres storage, Row Level Security, and Realtime chapter chat, or mount it inside your parent Library Shell.
           </Typography>
         </Box>
 

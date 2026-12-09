@@ -77,7 +77,7 @@ export function ClubWorkspaceEntry({
     const club = snapshot.clubs.find((c) => c.id === id);
     if (club) {
       emitMfeHostEvent(
-        { type: 'folio-circle:club-changed', payload: { clubId: club.id, clubName: club.name } },
+        { type: 'book-club:club-changed', payload: { clubId: club.id, clubName: club.name } },
         onHostEvent
       );
     }
@@ -88,7 +88,7 @@ export function ClubWorkspaceEntry({
     setShowJoinClub(false);
     setSelectedClubId(result.club.id);
     emitMfeHostEvent(
-      { type: 'folio-circle:club-opened', payload: { clubId: result.club.id, clubName: result.club.name } },
+      { type: 'book-club:club-opened', payload: { clubId: result.club.id, clubName: result.club.name } },
       onHostEvent
     );
   };
@@ -96,7 +96,7 @@ export function ClubWorkspaceEntry({
   const handleJoinByClubId = async (id: string) => {
     const result = await clubStore.joinClub({ clubId: id, userId: currentUser.id });
     emitMfeHostEvent(
-      { type: 'folio-circle:club-opened', payload: { clubId: result.club.id, clubName: result.club.name } },
+      { type: 'book-club:club-opened', payload: { clubId: result.club.id, clubName: result.club.name } },
       onHostEvent
     );
   };
@@ -133,7 +133,7 @@ export function ClubWorkspaceEntry({
       createdBy: currentUser.id,
     });
     setActiveDiscussionId(discussion.id);
-    emitMfeHostEvent({ type: 'folio-circle:discussion-created', payload: { discussion } }, onHostEvent);
+    emitMfeHostEvent({ type: 'book-club:discussion-created', payload: { discussion } }, onHostEvent);
   };
 
   const handleSendMessage = async (input: {
@@ -173,7 +173,7 @@ export function ClubWorkspaceEntry({
           onOpenAddBookModal={() => setShowAddBook(true)}
           onOpenLibraryBook={(externalId, title) =>
             emitMfeHostEvent(
-              { type: 'folio-circle:open-library-title', payload: { externalLibraryBookId: externalId, title } },
+              { type: 'book-club:open-library-title', payload: { externalLibraryBookId: externalId, title } },
               onHostEvent
             )
           }

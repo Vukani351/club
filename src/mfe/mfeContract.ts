@@ -1,8 +1,8 @@
 import type { MfeHostEvent } from '../types/bookClub';
 
 export const MFE_MANIFEST = {
-  id: 'folio-circle-book-club',
-  name: 'Folio Circle',
+  id: 'book-club-mfe',
+  name: 'Book Club',
   exposes: {
     './BookClubMfe': './src/mfe/BookClubMfe.tsx',
     './ClubDirectoryEntry': './src/mfe/ClubDirectoryEntry.tsx',
@@ -13,11 +13,11 @@ export const MFE_MANIFEST = {
     './types': './src/types/bookClub.ts',
   },
   customEvents: [
-    'folio-circle:club-opened',
-    'folio-circle:club-changed',
-    'folio-circle:discussion-created',
-    'folio-circle:progress-updated',
-    'folio-circle:open-library-title',
+    'book-club:club-opened',
+    'book-club:club-changed',
+    'book-club:discussion-created',
+    'book-club:progress-updated',
+    'book-club:open-library-title',
   ],
 } as const;
 

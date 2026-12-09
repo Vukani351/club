@@ -105,11 +105,11 @@ export interface MfeShellUser {
 }
 
 export type MfeHostEvent =
-  | { type: 'folio-circle:club-opened'; payload: { clubId: string; clubName: string } }
-  | { type: 'folio-circle:club-changed'; payload: { clubId: string; clubName: string } }
-  | { type: 'folio-circle:discussion-created'; payload: { discussion: ChapterDiscussion } }
-  | { type: 'folio-circle:progress-updated'; payload: { readingLog: ReadingLog } }
-  | { type: 'folio-circle:open-library-title'; payload: { externalLibraryBookId: string; title: string } };
+  | { type: 'book-club:club-opened'; payload: { clubId: string; clubName: string } }
+  | { type: 'book-club:club-changed'; payload: { clubId: string; clubName: string } }
+  | { type: 'book-club:discussion-created'; payload: { discussion: ChapterDiscussion } }
+  | { type: 'book-club:progress-updated'; payload: { readingLog: ReadingLog } }
+  | { type: 'book-club:open-library-title'; payload: { externalLibraryBookId: string; title: string } };
 
 export interface MfeShellProps {
   /** Authenticated user passed down from the parent Library Shell */

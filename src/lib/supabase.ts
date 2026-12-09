@@ -240,7 +240,7 @@ export function createBookClubSupabaseClient(
       persistSession: true,
       autoRefreshToken: true,
       detectSessionInUrl: true,
-      storageKey: 'folio-circle-mfe-auth',
+      storageKey: 'book-club-mfe-auth',
     },
     realtime: {
       params: {

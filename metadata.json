@@ -1,5 +1,5 @@
 {
-  "name": "Folio Circle",
+  "name": "Book Club",
   "description": "Micro-frontend book club application for reading groups, chapter-by-chapter live discussions, collective reading progress tracking, and Supabase persistence.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]

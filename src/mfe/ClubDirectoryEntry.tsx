@@ -12,7 +12,7 @@ export interface ClubDirectoryEntryProps extends MfeEntryProps {
   initialLibraryBook?: MfeInitialLibraryBook;
 }
 
-/** Club directory: browse, create and join clubs. Opening or joining a club emits `folio-circle:club-opened`. */
+/** Club directory: browse, create and join clubs. Opening or joining a club emits `book-club:club-opened`. */
 export function ClubDirectoryEntry({
   shellUser,
   supabaseClient,
@@ -25,7 +25,7 @@ export function ClubDirectoryEntry({
   const [showJoinClub, setShowJoinClub] = useState(false);
 
   const openClub = (clubId: string, clubName: string) => {
-    emitMfeHostEvent({ type: 'folio-circle:club-opened', payload: { clubId, clubName } }, onHostEvent);
+    emitMfeHostEvent({ type: 'book-club:club-opened', payload: { clubId, clubName } }, onHostEvent);
   };
 
   const handleCreateClub = async (input: Omit<Parameters<typeof clubStore.createClub>[0], 'createdBy'>) => {

@@ -1,6 +1,6 @@
-# Folio Circle Book Club
+# Book Club
 
-Folio Circle is a Supabase-backed book club application and micro-frontend for a library shell. It lets readers create or join clubs, organize club books, discuss chapters, and track personal and collective reading progress.
+Book Club is a Supabase-backed application and micro-frontend for a library shell. It lets readers create or join clubs, organize club books, discuss chapters, and track personal and collective reading progress.
 
 The app can run by itself at `http://localhost:3001`, or it can be mounted inside another application through Module Federation. It also includes a browser-only preview mode when Supabase credentials are not configured.
 

@@ -9,7 +9,7 @@ export default defineConfig(() => {
     plugins: [
       react(),
       federation({
-        name: 'folio_circle_mfe',
+        name: 'book_club_mfe',
         filename: 'assets/remoteEntry.js',
         manifest: true,
         dts: false,

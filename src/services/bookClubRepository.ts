@@ -25,8 +25,8 @@ export interface RepositoryCallbacks {
   onConnectionChange?: (connected: boolean) => void;
 }
 
-const STORAGE_KEY = 'folio-circle-mfe-snapshot-v1';
-const CHANNEL_NAME = 'folio-circle-mfe-sync';
+const STORAGE_KEY = 'book-club-mfe-snapshot-v1';
+const CHANNEL_NAME = 'book-club-mfe-sync';
 
 function createInitialSnapshot(): BookClubSnapshot {
   return {
@@ -586,7 +586,7 @@ export class BookClubRepository {
   public subscribe(callbacks: RepositoryCallbacks): () => void {
     if (this.supabase) {
       const channel = this.supabase
-        .channel('folio-circle-realtime')
+        .channel('book-club-realtime')
         .on(
           'postgres_changes',
           { event: 'INSERT', schema: 'public', table: 'chapter_discussions' },

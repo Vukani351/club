@@ -36,10 +36,10 @@ export function BookClubMfe({
   // Entries report club changes here so the tab shell stays in sync with them.
   const handleHostEvent = useCallback(
     (event: MfeHostEvent) => {
-      if (event.type === 'folio-circle:club-opened') {
+      if (event.type === 'book-club:club-opened') {
         setActiveClubId(event.payload.clubId);
         setActiveTab('discussions');
-      } else if (event.type === 'folio-circle:club-changed') {
+      } else if (event.type === 'book-club:club-changed') {
         setActiveClubId(event.payload.clubId);
       }
       onHostEvent?.(event);
@@ -90,7 +90,7 @@ export function BookClubMfe({
                 flexShrink: 0,
               }}
             >
-              Folio Circle
+              Book Club
             </Typography>
 
             <Tabs

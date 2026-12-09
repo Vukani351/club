@@ -1,5 +1,5 @@
 -- ============================================================================
--- Folio Circle Book Club Micro-Frontend — Supabase Schema & Security Policies
+-- Book Club Micro-Frontend — Supabase Schema & Security Policies
 -- Run this migration in your Supabase SQL Editor or via `supabase db push`.
 -- ============================================================================
 

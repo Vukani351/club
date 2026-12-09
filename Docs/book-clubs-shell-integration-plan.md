@@ -1,7 +1,7 @@
 # Book clubs in Library UI: club remote split into separate entry points
 
 ## Context
-`club/` is a complete Supabase-backed club app (`folio_circle_mfe`) that shows up as a single widget with its own top bar: Discussions, Reading Progress, Club Directory, Supabase Config. You don't want to drop that whole app into the shell. Instead, people should enter clubs from the shell, with the directory, club workspace and reading progress each available separately.
+`club/` is a complete Supabase-backed club app (`book_club_mfe`) that shows up as a single widget with its own top bar: Discussions, Reading Progress, Club Directory, Supabase Config. You don't want to drop that whole app into the shell. Instead, people should enter clubs from the shell, with the directory, club workspace and reading progress each available separately.
 
 Decisions made:
 - **Host:** `Library UI` (it has login, the user's books, and routes). The `library-shell` folder is not used.
@@ -19,7 +19,7 @@ Decisions made:
 ### 1. Split the club remote into three entry modules (`club/`)
 - Move the state and handlers out of `BookClubMfe.tsx` into a shared store (`src/mfe/clubStore.ts`). It is a module-level singleton, so the three entries share one snapshot and one realtime subscription. Keep `BookClubMfe.tsx` as a thin composition for the standalone dev app (`App.tsx`).
 - New entry components in `src/mfe/`:
-  - `ClubDirectoryEntry.tsx` wraps `ClubDirectoryView` plus the create and join modals. Opening or joining a club emits `folio-circle:club-opened`.
+  - `ClubDirectoryEntry.tsx` wraps `ClubDirectoryView` plus the create and join modals. Opening or joining a club emits `book-club:club-opened`.
   - `ClubWorkspaceEntry.tsx` takes `clubId`. It renders `ClubSidebar`, `ChapterRail` and `ChapterChatPane`, with no top bar and no tabs.
   - `ReadingProgressEntry.tsx` takes an optional `clubId`. With no `clubId` it shows a picker of the user's clubs, so it works as its own page.
 - Expose these three in `vite.config.ts` and `package.json` `exports`. Keep `./BookClubMfe` for backwards compatibility. Add the new event type to `MfeHostEvent` in `src/types/bookClub.ts` and `mfeContract.ts`.

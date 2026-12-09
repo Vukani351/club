@@ -43,7 +43,7 @@ export function ReadingProgressEntry({
     notes: string;
   }) => {
     const saved = await clubStore.saveReadingLog({ ...input, userId: currentUser.id });
-    emitMfeHostEvent({ type: 'folio-circle:progress-updated', payload: { readingLog: saved } }, onHostEvent);
+    emitMfeHostEvent({ type: 'book-club:progress-updated', payload: { readingLog: saved } }, onHostEvent);
   };
 
   return (

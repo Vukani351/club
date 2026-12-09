@@ -17,7 +17,7 @@ import { ReadingProgressEntry, type ReadingProgressEntryProps } from './ReadingP
  * the Emotion cache under a unique key, so the club's styles don't collide with the host's.
  */
 
-const emotionCache = createCache({ key: 'folio-circle' });
+const emotionCache = createCache({ key: 'book-club' });
 
 export interface MountedEntry<P> {
   /** Merge new props into the entry and re-render. */
