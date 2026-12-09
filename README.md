@@ -36,7 +36,7 @@ The app can run by itself at `http://localhost:3001`, or it can be mounted insid
 
 ### Shell integration
 
-The project exposes Module Federation entry `./BookClubMfe` through `remoteEntry.js`. It accepts these optional shell properties:
+The project exposes Module Federation entry `./BookClubMfe` through `assets/remoteEntry.js`. It accepts these optional shell properties:
 
 - `shellUser` — the current library user's ID and display name
 - `supabaseClient` — an optional host-provided Supabase client
@@ -126,7 +126,7 @@ For shell integration, a library-shell backend should bridge its authenticated l
 A development build exposes the remote entry at:
 
 ```text
-http://localhost:3001/remoteEntry.js
+http://localhost:3001/assets/remoteEntry.js
 ```
 
 The available named exports include:
@@ -172,4 +172,4 @@ Verify that the tables are included in the Supabase Realtime publication and tha
 
 ### The federation remote cannot load
 
-Use `http://localhost:3001/remoteEntry.js` during development, and ensure the remote and host allow the required origins. Rebuild after changes to `vite.config.ts` or federated exports.
+Use `http://localhost:3001/assets/remoteEntry.js` during development, and ensure the remote and host allow the required origins. Rebuild after changes to `vite.config.ts` or federated exports.

@@ -8,6 +8,7 @@ export const MFE_MANIFEST = {
     './ClubDirectoryEntry': './src/mfe/ClubDirectoryEntry.tsx',
     './ClubWorkspaceEntry': './src/mfe/ClubWorkspaceEntry.tsx',
     './ReadingProgressEntry': './src/mfe/ReadingProgressEntry.tsx',
+    './mountEntries': './src/mfe/mountEntries.tsx',
     './supabaseClient': './src/lib/supabase.ts',
     './types': './src/types/bookClub.ts',
   },
