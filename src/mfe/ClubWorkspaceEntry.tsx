@@ -28,7 +28,7 @@ export function ClubWorkspaceEntry({
   onHostEvent,
   onOpenProgress,
 }: ClubWorkspaceEntryProps) {
-  const { state, currentUser } = useClubSession({ supabaseClient, shellUser });
+  const { state, currentUser } = useClubSession({ supabaseClient });
   const { snapshot } = state;
 
   const [selectedClubId, setSelectedClubId] = useState(clubId ?? '');

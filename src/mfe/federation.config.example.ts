@@ -51,7 +51,6 @@ export function LibraryBookClubPage({ user, activeCatalogBook }: any) {
   return (
     <Suspense fallback={<Box sx={{ p: 4 }}><Typography>Loading Book Club…</Typography></Box>}>
       <BookClubMfe
-        shellUser={{ id: user.id, displayName: user.name }}
         supabaseClient={supabase}
         initialLibraryBook={activeCatalogBook}
         onHostEvent={(event) => {

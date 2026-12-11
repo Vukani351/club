@@ -36,12 +36,12 @@ Keep the club on React 19 and `@module-federation/vite`. In `Library UI`, load i
 - The service derives a stable uuid (uuid v5) from the library user id, so no new column or migration is needed. It makes sure a Supabase auth user with that uuid exists, using the Supabase admin API with the service-role key, and it's idempotent. It then signs a short-lived Supabase JWT (`aud: authenticated`, `role: authenticated`, `sub: <uuid>`) with the Supabase JWT secret and returns `{ token, userId, expiresAt }`.
 - New server-only env vars: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWT_SECRET`. They go in `.env` files only, never in any UI.
 - Check that the `handle_new_user` function in `001_book_club_schema.sql` creates the `profiles` row. If not, the service inserts it. The club's existing `upsertProfile` then syncs the display name.
-- In `club/src/lib/supabase.ts`, extend `createBookClubSupabaseClient` with an `accessToken` callback. Entries take a `getAccessToken: () => Promise<string>` prop and build their own client, so `Library UI` needs no Supabase dependency. This also handles token refresh (the host calls the backend again).
+- In `club/`, read the persisted Zustand auth state from the same-origin `auth-storage` localStorage key. Use `state.user` for identity and read its current token for Supabase requests; if Supabase does not trust that token, the backend must exchange it for a Supabase-recognized JWT.
 
 ### 4. Library UI integration
 - `package.json`: add `@module-federation/runtime`.
 - `src/clubs/loadClubRemote.ts`: registers the remote once (URL from `src/config.ts`, for example `clubRemoteUrl`).
-- `src/hooks/useClubSession.ts`: calls `POST /club-auth/token` with the token from `auth-storage` and returns `shellUser` and `getAccessToken`.
+- If the Library UI token is not accepted by Supabase, `src/hooks/useClubSession.ts` should call `POST /club-auth/token` to exchange it for a Supabase-recognized JWT. Keep service-role credentials and signing secrets on the backend.
 - Pages, following `Pages/Wishlist.jsx` and the `BookDetails.tsx` lazy-remote pattern:
   - `Pages/Clubs.tsx` for the directory, at route `/clubs`.
   - `Pages/ClubDetails.tsx` for the workspace, at `/clubs/:clubId`.
@@ -75,7 +75,7 @@ Keep the club on React 19 and `@module-federation/vite`. In `Library UI`, load i
 ## Work still needed
 - Split out the three screen entry points for Directory, Workspace, and Reading Progress. The components they render already exist, so this is mainly wiring and state management.
 - Pass shell identity through properly. shellUser currently accepts an ID and display name, but there’s no thumbnail field. The MFE also needs a valid Supabase identity—not just a name or picture—to perform database actions.
-- Connect shell login to Supabase access. The MFE accepts an optional Supabase client, but doesn’t currently accept a shell token provider or create an authenticated client from one. The database’s row-level security requires that authenticated identity to match the user ID.
+- Confirm Supabase accepts the persisted token and that its authenticated subject matches the stored user UUID. If not, implement the backend token exchange described above; do not weaken RLS.
 - Resolve the federation compatibility issue. The integration plan notes that the host and MFE use different React, Vite, and federation versions. That needs a small loading/isolation spike before we know whether the current setup will work smoothly.
 - Add routes, navigation, and event handling in the host, then test the full flow with real users and Supabase.
 

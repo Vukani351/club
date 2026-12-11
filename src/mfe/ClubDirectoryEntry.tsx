@@ -14,13 +14,12 @@ export interface ClubDirectoryEntryProps extends MfeEntryProps {
 
 /** Club directory: browse, create and join clubs. Opening or joining a club emits `book-club:club-opened`. */
 export function ClubDirectoryEntry({
-  shellUser,
   supabaseClient,
   embedded = true,
   initialLibraryBook,
   onHostEvent,
 }: ClubDirectoryEntryProps) {
-  const { state, currentUser } = useClubSession({ supabaseClient, shellUser });
+  const { state, currentUser } = useClubSession({ supabaseClient });
   const [showCreateClub, setShowCreateClub] = useState(false);
   const [showJoinClub, setShowJoinClub] = useState(false);
 

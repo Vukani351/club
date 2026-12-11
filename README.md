@@ -38,7 +38,8 @@ The app can run by itself at `http://localhost:3001`, or it can be mounted insid
 
 The project exposes Module Federation entry `./BookClubMfe` through `assets/remoteEntry.js`. It accepts these optional shell properties:
 
-- `shellUser` — the current library user's ID and display name
+- `auth-storage` — the host's persisted Zustand store; the MFE reads `state.user` for the user's ID, name, email, token, and expiry
+- `shellUser` — legacy compatibility prop; it is not used as the authenticated identity
 - `supabaseClient` — an optional host-provided Supabase client
 - `initialClubId` — the club to open initially
 - `initialLibraryBook` — catalog book details for preselection or club creation
@@ -46,6 +47,7 @@ The project exposes Module Federation entry `./BookClubMfe` through `assets/remo
 - `onHostEvent` — receives navigation and data events from the micro-frontend
 
 The host contract and proposed Library UI integration are documented in [Docs/book-clubs-shell-integration-plan.md](Docs/book-clubs-shell-integration-plan.md).
+The MFE must run in the shell's page context to access its same-origin `localStorage`; a Supabase request uses the stored token as its bearer token.
 
 ## Requirements
 

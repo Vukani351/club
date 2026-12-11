@@ -9,6 +9,9 @@ export interface UserProfile {
   displayName: string;
   handle: string;
   avatarColor: string;
+  phone?: string | null;
+  avatarUrl?: string | null;
+  userRole?: 'user' | 'admin';
   bio?: string;
 }
 
@@ -112,7 +115,7 @@ export type MfeHostEvent =
   | { type: 'book-club:open-library-title'; payload: { externalLibraryBookId: string; title: string } };
 
 export interface MfeShellProps {
-  /** Authenticated user passed down from the parent Library Shell */
+  /** Legacy compatibility prop; persisted host auth is the MFE's identity source. */
   shellUser?: MfeShellUser;
   /** Optional pre-configured Supabase client shared by the host shell */
   supabaseClient?: unknown;

@@ -436,12 +436,16 @@ function generateId(prefix: string): string {
 }
 
 function mapProfileRow(row: Database['public']['Tables']['profiles']['Row']): UserProfile {
+  const handle =
+    row.display_name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'reader';
   return {
     id: row.id,
     displayName: row.display_name,
-    handle: row.handle,
-    avatarColor: row.avatar_color,
-    bio: row.bio,
+    handle,
+    avatarColor: '#1E3A8A',
+    phone: row.phone,
+    avatarUrl: row.avatar_url,
+    userRole: row.user_role,
   };
 }
 
@@ -691,14 +695,17 @@ export class BookClubRepository {
         .upsert({
           id: input.id,
           display_name: input.displayName,
-          handle: input.handle || input.displayName.toLowerCase().replace(/[^a-z0-9]+/g, '_'),
-          avatar_color: input.avatarColor || '#1E3A8A',
-          bio: input.bio || '',
         })
         .select()
         .single();
       if (error) throw error;
-      return mapProfileRow(data);
+      const profile = mapProfileRow(data);
+      return {
+        ...profile,
+        handle: input.handle?.trim() || profile.handle,
+        avatarColor: input.avatarColor || '#1E3A8A',
+        bio: input.bio,
+      };
     }
 
     const snap = readLocalSnapshot();

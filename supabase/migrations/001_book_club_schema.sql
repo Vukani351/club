@@ -8,12 +8,13 @@ create extension if not exists "pgcrypto";
 -- 1. Reader Profiles (synced with auth.users)
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
+  uuid uuid,
+  phone text,
+  avatar_url text,
   display_name text not null,
-  handle text unique not null,
-  avatar_color text not null default '#1E3A8A',
-  bio text default '',
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  user_role text not null default 'user' check (user_role in ('user', 'admin'))
 );
 
 -- 2. Book Clubs
@@ -140,13 +141,11 @@ security definer set search_path = public
 as $$
 declare
   base_name text;
-  base_handle text;
 begin
   base_name := coalesce(new.raw_user_meta_data->>'display_name', split_part(new.email, '@', 1), 'Reader');
-  base_handle := lower(regexp_replace(base_name, '[^a-zA-Z0-9]+', '_', 'g')) || '_' || substr(new.id::text, 1, 4);
 
-  insert into public.profiles (id, display_name, handle)
-  values (new.id, base_name, base_handle)
+  insert into public.profiles (id, display_name)
+  values (new.id, base_name)
   on conflict (id) do nothing;
   return new;
 end;

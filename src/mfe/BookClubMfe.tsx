@@ -22,7 +22,7 @@ export function BookClubMfe({
   embedded = true,
   onHostEvent,
 }: MfeShellProps) {
-  const { state } = useClubSession({ supabaseClient, shellUser });
+  const { state } = useClubSession({ supabaseClient });
 
   const [activeTab, setActiveTab] = useState<MfeWorkspaceTab>('discussions');
   const [activeClubId, setActiveClubId] = useState<string>(initialClubId || '');

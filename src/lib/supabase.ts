@@ -6,25 +6,31 @@ export interface Database {
       profiles: {
         Row: {
           id: string;
+          uuid: string | null;
+          phone: string | null;
+          avatar_url: string | null;
           display_name: string;
-          handle: string;
-          avatar_color: string;
-          bio: string;
           created_at: string;
           updated_at: string;
+          user_role: 'user' | 'admin';
         };
         Insert: {
           id: string;
+          uuid?: string | null;
+          phone?: string | null;
+          avatar_url?: string | null;
           display_name: string;
-          handle: string;
-          avatar_color?: string;
-          bio?: string;
+          created_at?: string;
+          updated_at?: string;
+          user_role?: 'user' | 'admin';
         };
         Update: {
+          uuid?: string | null;
+          phone?: string | null;
+          avatar_url?: string | null;
           display_name?: string;
-          handle?: string;
-          avatar_color?: string;
-          bio?: string;
+          updated_at?: string;
+          user_role?: 'user' | 'admin';
         };
         Relationships: [];
       };
@@ -227,12 +233,26 @@ let cachedClient: SupabaseClient<Database> | null = null;
 
 export function createBookClubSupabaseClient(
   url?: string,
-  anonKey?: string
+  anonKey?: string,
+  getAccessToken?: () => Promise<string | null>
 ): SupabaseClient<Database> | null {
   const resolvedUrl = url || supabaseUrl;
   const resolvedKey = anonKey || supabaseAnonKey;
   if (!resolvedUrl || !resolvedKey || !resolvedUrl.startsWith('http')) {
     return null;
+  }
+
+  const realtime = {
+    params: {
+      eventsPerSecond: 10,
+    },
+  };
+
+  if (getAccessToken) {
+    return createClient<Database>(resolvedUrl, resolvedKey, {
+      accessToken: getAccessToken,
+      realtime,
+    });
   }
 
   return createClient<Database>(resolvedUrl, resolvedKey, {
@@ -242,11 +262,7 @@ export function createBookClubSupabaseClient(
       detectSessionInUrl: true,
       storageKey: 'book-club-mfe-auth',
     },
-    realtime: {
-      params: {
-        eventsPerSecond: 10,
-      },
-    },
+    realtime,
   });
 }
 

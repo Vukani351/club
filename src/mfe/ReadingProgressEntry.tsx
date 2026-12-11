@@ -14,12 +14,11 @@ export interface ReadingProgressEntryProps extends MfeEntryProps {
 
 export function ReadingProgressEntry({
   clubId,
-  shellUser,
   supabaseClient,
   embedded = true,
   onHostEvent,
 }: ReadingProgressEntryProps) {
-  const { state, currentUser } = useClubSession({ supabaseClient, shellUser });
+  const { state, currentUser } = useClubSession({ supabaseClient });
   const { snapshot } = state;
 
   const joinedClubs = useMemo(
