@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ClubDirectoryView } from '../components/ClubDirectoryView';
 import { CreateClubModal, JoinClubModal } from '../components/Modals';
 import type { MfeEntryProps, MfeInitialLibraryBook } from '../types/bookClub';
@@ -22,6 +22,10 @@ export function ClubDirectoryEntry({
   const { state, currentUser } = useClubSession({ supabaseClient });
   const [showCreateClub, setShowCreateClub] = useState(false);
   const [showJoinClub, setShowJoinClub] = useState(false);
+
+  useEffect(() => {
+    if (!state.loading) void clubStore.loadCurrentClubBooks();
+  }, [state.loading]);
 
   const openClub = (clubId: string, clubName: string) => {
     emitMfeHostEvent({ type: 'book-club:club-opened', payload: { clubId, clubName } }, onHostEvent);

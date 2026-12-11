@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Box, MenuItem, TextField, Typography } from '@mui/material';
 import { ReadingProgressView } from '../components/ReadingProgressView';
 import type { MfeEntryProps, ReadingStatus } from '../types/bookClub';
@@ -28,6 +28,10 @@ export function ReadingProgressEntry({
   const [pickedClubId, setPickedClubId] = useState('');
   const showPicker = !clubId;
   const selectedClubId = clubId || pickedClubId || joinedClubs[0]?.id || '';
+
+  useEffect(() => {
+    if (!state.loading && selectedClubId) void clubStore.loadBooksForClub(selectedClubId);
+  }, [selectedClubId, state.loading]);
 
   const club = snapshot.clubs.find((c) => c.id === selectedClubId);
   const book = useMemo(() => selectActiveBook(snapshot, club), [snapshot, club]);

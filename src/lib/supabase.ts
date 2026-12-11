@@ -230,6 +230,13 @@ export function isSupabaseConfigured(): boolean {
 }
 
 let cachedClient: SupabaseClient<Database> | null = null;
+const customTokenClients = new WeakMap<
+  SupabaseClient<Database>,
+  {
+    getAccessToken: () => Promise<string | null>;
+    identityClient: SupabaseClient<Database>;
+  }
+>();
 
 export function createBookClubSupabaseClient(
   url?: string,
@@ -249,10 +256,20 @@ export function createBookClubSupabaseClient(
   };
 
   if (getAccessToken) {
-    return createClient<Database>(resolvedUrl, resolvedKey, {
+    const client = createClient<Database>(resolvedUrl, resolvedKey, {
       accessToken: getAccessToken,
       realtime,
     });
+    // Supabase disables auth methods on accessToken clients; use the same token to verify identity.
+    const identityClient = createClient<Database>(resolvedUrl, resolvedKey, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+        detectSessionInUrl: false,
+      },
+    });
+    customTokenClients.set(client, { getAccessToken, identityClient });
+    return client;
   }
 
   return createClient<Database>(resolvedUrl, resolvedKey, {
@@ -264,6 +281,23 @@ export function createBookClubSupabaseClient(
     },
     realtime,
   });
+}
+
+export async function getAuthenticatedSupabaseUser(client: SupabaseClient<Database>) {
+  const customTokenClient = customTokenClients.get(client);
+  if (customTokenClient) {
+    const token = await customTokenClient.getAccessToken();
+    if (!token) throw new Error('Not signed in');
+    const { data, error } = await customTokenClient.identityClient.auth.getUser(token);
+    if (error) throw error;
+    if (!data.user) throw new Error('Not signed in');
+    return data.user;
+  }
+
+  const { data, error } = await client.auth.getUser();
+  if (error) throw error;
+  if (!data.user) throw new Error('Not signed in');
+  return data.user;
 }
 
 export function getSupabaseClient(): SupabaseClient<Database> | null {

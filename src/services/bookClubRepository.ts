@@ -1,5 +1,5 @@
 import type { RealtimeChannel, SupabaseClient } from '@supabase/supabase-js';
-import { getSupabaseClient, type Database } from '../lib/supabase';
+import { getAuthenticatedSupabaseUser, getSupabaseClient, type Database } from '../lib/supabase';
 import type {
   BackendMode,
   BookClub,
@@ -28,394 +28,24 @@ export interface RepositoryCallbacks {
 const STORAGE_KEY = 'book-club-mfe-snapshot-v1';
 const CHANNEL_NAME = 'book-club-mfe-sync';
 
-function createInitialSnapshot(): BookClubSnapshot {
+function createEmptySnapshot(): BookClubSnapshot {
   return {
-    profiles: [
-      {
-        id: 'user-elena',
-        displayName: 'Elena Vance',
-        handle: 'elena_v',
-        avatarColor: '#1E3A8A',
-        bio: 'Curator of botanical fiction and architectural memoirs.',
-      },
-      {
-        id: 'user-marcus',
-        displayName: 'Marcus Chen',
-        handle: 'mchen_reads',
-        avatarColor: '#14532D',
-        bio: 'Slow-reading translated novels and maritime history.',
-      },
-      {
-        id: 'user-sora',
-        displayName: 'Sora Takahashi',
-        handle: 'sora_t',
-        avatarColor: '#78350F',
-        bio: 'Annotation enthusiast and weekend astronomy reader.',
-      },
-      {
-        id: 'user-nadia',
-        displayName: 'Nadia Lindqvist',
-        handle: 'nadia_l',
-        avatarColor: '#4C1D95',
-        bio: 'Library catalog editor and speculative fiction host.',
-      },
-    ],
-    clubs: [
-      {
-        id: 'club-folio',
-        name: 'The Folio Conservatory',
-        slug: 'folio-conservatory',
-        description:
-          'A weekly reading circle exploring literary fiction, quiet mysteries, and natural history monographs.',
-        inviteCode: 'FOLIO842',
-        visibility: 'public',
-        createdBy: 'user-elena',
-        createdAt: '2026-10-14T10:00:00.000Z',
-      },
-      {
-        id: 'club-atlas',
-        name: 'Cartography & Speculative',
-        slug: 'cartography-speculative',
-        description:
-          'Deep-dive chapter seminars on worldbuilding, archival maps, and maritime speculative literature.',
-        inviteCode: 'ATLAS309',
-        visibility: 'public',
-        createdBy: 'user-marcus',
-        createdAt: '2026-10-20T14:30:00.000Z',
-      },
-      {
-        id: 'club-observatory',
-        name: 'Midnight Observatory Readers',
-        slug: 'midnight-observatory',
-        description:
-          'Late-evening essays and novels centered on solitude, science history, and alpine landscapes.',
-        inviteCode: 'STAR917',
-        visibility: 'public',
-        createdBy: 'user-sora',
-        createdAt: '2026-11-01T18:15:00.000Z',
-      },
-    ],
-    members: [
-      { id: 'mem-1', clubId: 'club-folio', userId: 'user-elena', role: 'host', joinedAt: '2026-10-14T10:00:00.000Z' },
-      { id: 'mem-2', clubId: 'club-folio', userId: 'user-marcus', role: 'moderator', joinedAt: '2026-10-15T12:00:00.000Z' },
-      { id: 'mem-3', clubId: 'club-folio', userId: 'user-sora', role: 'member', joinedAt: '2026-10-16T09:00:00.000Z' },
-      { id: 'mem-4', clubId: 'club-folio', userId: 'user-nadia', role: 'member', joinedAt: '2026-10-18T16:45:00.000Z' },
-      { id: 'mem-5', clubId: 'club-atlas', userId: 'user-marcus', role: 'host', joinedAt: '2026-10-20T14:30:00.000Z' },
-      { id: 'mem-6', clubId: 'club-atlas', userId: 'user-elena', role: 'member', joinedAt: '2026-10-21T08:15:00.000Z' },
-      { id: 'mem-7', clubId: 'club-atlas', userId: 'user-nadia', role: 'member', joinedAt: '2026-10-22T11:10:00.000Z' },
-      { id: 'mem-8', clubId: 'club-observatory', userId: 'user-sora', role: 'host', joinedAt: '2026-11-01T18:15:00.000Z' },
-      { id: 'mem-9', clubId: 'club-observatory', userId: 'user-elena', role: 'member', joinedAt: '2026-11-02T19:00:00.000Z' },
-    ],
-    books: [
-      {
-        id: 'book-conservatory',
-        clubId: 'club-folio',
-        externalLibraryBookId: 'lib-cat-1042',
-        title: 'The Glass Conservatory',
-        author: 'Clara V. Thorne',
-        totalChapters: 12,
-        totalPages: 348,
-        coverUrl: '/src/assets/images/cover_glass_conservatory_1794924886983.jpg',
-        synopsis:
-          'An archivist restores a forgotten nineteenth-century botanical ironwork dome and uncovers coded marginalia left by three generations of caretakers.',
-        status: 'current',
-        createdBy: 'user-elena',
-        createdAt: '2026-10-14T10:05:00.000Z',
-      },
-      {
-        id: 'book-atlas',
-        clubId: 'club-atlas',
-        externalLibraryBookId: 'lib-cat-2088',
-        title: "The Cartographer's Astrolabe",
-        author: 'Henrik Lindholm',
-        totalChapters: 14,
-        totalPages: 412,
-        coverUrl: '/src/assets/images/cover_cartographers_atlas_1794924887517.jpg',
-        synopsis:
-          'A hydrographer aboard an 1840 survey vessel charts phantom islands whose coordinates shift with each lunar tide.',
-        status: 'current',
-        createdBy: 'user-marcus',
-        createdAt: '2026-10-20T14:35:00.000Z',
-      },
-      {
-        id: 'book-observatory',
-        clubId: 'club-observatory',
-        externalLibraryBookId: 'lib-cat-3115',
-        title: 'Letters from the Winter Observatory',
-        author: 'Maren Solberg',
-        totalChapters: 10,
-        totalPages: 276,
-        coverUrl: '/src/assets/images/cover_winter_observatory_1794924886428.jpg',
-        synopsis:
-          'Two astronomers stationed on opposite ridges exchange winter dispatches while tracking a comet unseen since 1759.',
-        status: 'current',
-        createdBy: 'user-sora',
-        createdAt: '2026-11-01T18:20:00.000Z',
-      },
-    ],
-    discussions: [
-      {
-        id: 'disc-ch1',
-        clubId: 'club-folio',
-        bookId: 'book-conservatory',
-        chapterNumber: 1,
-        chapterTitle: 'Ironwork and Condensation',
-        title: 'Opening atmosphere and the locked ledger',
-        openingPrompt:
-          'How does Thorne use physical architecture in the first twenty pages to mirror the protagonist’s reticence?',
-        isSpoilerGuarded: false,
-        createdBy: 'user-elena',
-        createdAt: '2026-10-16T14:00:00.000Z',
-        updatedAt: '2026-10-18T11:20:00.000Z',
-      },
-      {
-        id: 'disc-ch3',
-        clubId: 'club-folio',
-        bookId: 'book-conservatory',
-        chapterNumber: 3,
-        chapterTitle: 'The Wardian Cases',
-        title: 'Botanical smuggling & marginalia dates',
-        openingPrompt:
-          'Notice the discrepancy between the 1884 shipment manifest and the pencil notes inside Case IV. Intentional red herring or forged provenance?',
-        isSpoilerGuarded: false,
-        createdBy: 'user-marcus',
-        createdAt: '2026-10-22T17:10:00.000Z',
-        updatedAt: '2026-10-24T19:05:00.000Z',
-      },
-      {
-        id: 'disc-ch6',
-        clubId: 'club-folio',
-        bookId: 'book-conservatory',
-        chapterNumber: 6,
-        chapterTitle: 'Frost on the North Pane',
-        title: 'Midpoint turn: Julian’s confession',
-        openingPrompt:
-          'Did Julian destroy the glasshouse blueprints to protect his sister or to conceal the endowment terms?',
-        isSpoilerGuarded: true,
-        createdBy: 'user-elena',
-        createdAt: '2026-11-04T20:15:00.000Z',
-        updatedAt: '2026-11-06T09:40:00.000Z',
-      },
-      {
-        id: 'disc-atlas-ch1',
-        clubId: 'club-atlas',
-        bookId: 'book-atlas',
-        chapterNumber: 1,
-        chapterTitle: 'Soundings at Zero Meridian',
-        title: 'Navigation instruments as narrative voice',
-        openingPrompt:
-          'Lindholm opens with logbook coordinates instead of character dialogue. How did that pacing land for you?',
-        isSpoilerGuarded: false,
-        createdBy: 'user-marcus',
-        createdAt: '2026-10-23T15:00:00.000Z',
-        updatedAt: '2026-10-25T10:30:00.000Z',
-      },
-      {
-        id: 'disc-obs-ch2',
-        clubId: 'club-observatory',
-        bookId: 'book-observatory',
-        chapterNumber: 2,
-        chapterTitle: 'Brass Micrometer',
-        title: 'Epistolary rhythm between the two ridges',
-        openingPrompt:
-          'Compare Signe’s observational precision with Henrik’s increasingly personal postscripts.',
-        isSpoilerGuarded: false,
-        createdBy: 'user-sora',
-        createdAt: '2026-11-03T21:00:00.000Z',
-        updatedAt: '2026-11-05T14:15:00.000Z',
-      },
-    ],
-    messages: [
-      {
-        id: 'msg-1',
-        discussionId: 'disc-ch1',
-        clubId: 'club-folio',
-        userId: 'user-elena',
-        body: 'Welcome to Chapter 1! I loved how the conservatory feels almost amphibious on page 14—fogged glass separating the narrator from the city.',
-        quoteExcerpt: 'Every pane held a bead of rain that refused to fall until noon.',
-        pageReference: 14,
-        replyToId: null,
-        createdAt: '2026-10-16T14:05:00.000Z',
-      },
-      {
-        id: 'msg-2',
-        discussionId: 'disc-ch1',
-        clubId: 'club-folio',
-        userId: 'user-marcus',
-        body: 'That sentence stood out to me too. The prose slows down whenever she steps inside the east wing, almost like the humidity itself changes the sentence cadence.',
-        quoteExcerpt: null,
-        pageReference: 15,
-        replyToId: 'msg-1',
-        createdAt: '2026-10-16T14:22:00.000Z',
-      },
-      {
-        id: 'msg-3',
-        discussionId: 'disc-ch1',
-        clubId: 'club-folio',
-        userId: 'user-sora',
-        body: 'Also worth flagging the brass key missing from the custodian ring on p. 23—feels like that is going to matter around the midpoint.',
-        quoteExcerpt: null,
-        pageReference: 23,
-        replyToId: null,
-        createdAt: '2026-10-17T08:45:00.000Z',
-      },
-      {
-        id: 'msg-4',
-        discussionId: 'disc-ch3',
-        clubId: 'club-folio',
-        userId: 'user-marcus',
-        body: 'Look closely at the ink shift in Case IV. Whoever catalogued the ferns in 1891 was writing over an erased shipping date.',
-        quoteExcerpt: 'Received from Kew, twelve specimens, crate unsealed.',
-        pageReference: 78,
-        replyToId: null,
-        createdAt: '2026-10-22T17:15:00.000Z',
-      },
-      {
-        id: 'msg-5',
-        discussionId: 'disc-ch3',
-        clubId: 'club-folio',
-        userId: 'user-nadia',
-        body: 'Wait—did anyone else cross-reference the gardener’s initials from Chapter 2? They match the stamp on the Wardian crate!',
-        quoteExcerpt: null,
-        pageReference: 82,
-        replyToId: 'msg-4',
-        createdAt: '2026-10-23T11:30:00.000Z',
-      },
-      {
-        id: 'msg-6',
-        discussionId: 'disc-ch6',
-        clubId: 'club-folio',
-        userId: 'user-elena',
-        body: 'Chapter 6 completely reframes the opening! Julian knowing about the endowment clause since 1912 changes every conversation in the first half.',
-        quoteExcerpt: 'A blueprint is only a promise you have not yet broken.',
-        pageReference: 168,
-        replyToId: null,
-        createdAt: '2026-11-04T20:22:00.000Z',
-      },
-      {
-        id: 'msg-7',
-        discussionId: 'disc-atlas-ch1',
-        clubId: 'club-atlas',
-        userId: 'user-marcus',
-        body: 'I appreciated how the ship log format immediately anchors the uncertainty—every measurement has a margin of error noted in the margin.',
-        quoteExcerpt: null,
-        pageReference: 9,
-        replyToId: null,
-        createdAt: '2026-10-23T15:12:00.000Z',
-      },
-      {
-        id: 'msg-8',
-        discussionId: 'disc-obs-ch2',
-        clubId: 'club-observatory',
-        userId: 'user-sora',
-        body: 'The barometer readings at the top of each letter subtly track their emotional distance as the storm closes the pass.',
-        quoteExcerpt: null,
-        pageReference: 44,
-        replyToId: null,
-        createdAt: '2026-11-03T21:14:00.000Z',
-      },
-    ],
-    readingLogs: [
-      {
-        id: 'log-1',
-        clubId: 'club-folio',
-        bookId: 'book-conservatory',
-        userId: 'user-elena',
-        currentChapter: 8,
-        currentPage: 234,
-        percentComplete: 67.2,
-        status: 'caught_up',
-        notes: 'Pacing through Part II; loving the winter greenhouse scenes.',
-        updatedAt: '2026-11-15T19:00:00.000Z',
-      },
-      {
-        id: 'log-2',
-        clubId: 'club-folio',
-        bookId: 'book-conservatory',
-        userId: 'user-marcus',
-        currentChapter: 7,
-        currentPage: 198,
-        percentComplete: 56.9,
-        status: 'reading',
-        notes: 'Annotating the provenance timeline as I go.',
-        updatedAt: '2026-11-14T21:30:00.000Z',
-      },
-      {
-        id: 'log-3',
-        clubId: 'club-folio',
-        bookId: 'book-conservatory',
-        userId: 'user-sora',
-        currentChapter: 5,
-        currentPage: 142,
-        percentComplete: 40.8,
-        status: 'reading',
-        notes: 'Catching up this weekend before Ch. 6 thread.',
-        updatedAt: '2026-11-13T17:45:00.000Z',
-      },
-      {
-        id: 'log-4',
-        clubId: 'club-folio',
-        bookId: 'book-conservatory',
-        userId: 'user-nadia',
-        currentChapter: 12,
-        currentPage: 348,
-        percentComplete: 100,
-        status: 'finished',
-        notes: 'Finished! Avoiding spoilers in earlier chapter threads.',
-        updatedAt: '2026-11-16T09:15:00.000Z',
-      },
-      {
-        id: 'log-5',
-        clubId: 'club-atlas',
-        bookId: 'book-atlas',
-        userId: 'user-marcus',
-        currentChapter: 6,
-        currentPage: 174,
-        percentComplete: 42.2,
-        status: 'reading',
-        notes: 'Charting the meridian crossings.',
-        updatedAt: '2026-11-12T10:00:00.000Z',
-      },
-      {
-        id: 'log-6',
-        clubId: 'club-atlas',
-        bookId: 'book-atlas',
-        userId: 'user-elena',
-        currentChapter: 4,
-        currentPage: 112,
-        percentComplete: 27.2,
-        status: 'reading',
-        notes: 'Just reached the archipelago sequence.',
-        updatedAt: '2026-11-11T15:40:00.000Z',
-      },
-      {
-        id: 'log-7',
-        clubId: 'club-observatory',
-        bookId: 'book-observatory',
-        userId: 'user-sora',
-        currentChapter: 4,
-        currentPage: 108,
-        percentComplete: 39.1,
-        status: 'reading',
-        notes: 'Reading two letters per evening.',
-        updatedAt: '2026-11-15T22:00:00.000Z',
-      },
-    ],
+    profiles: [],
+    clubs: [],
+    members: [],
+    books: [],
+    discussions: [],
+    messages: [],
+    readingLogs: [],
   };
 }
-
 function readLocalSnapshot(): BookClubSnapshot {
-  if (typeof window === 'undefined') return createInitialSnapshot();
+  if (typeof window === 'undefined') return createEmptySnapshot();
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      const seed = createInitialSnapshot();
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
-      return seed;
-    }
-    return JSON.parse(raw) as BookClubSnapshot;
+    return raw ? (JSON.parse(raw) as BookClubSnapshot) : createEmptySnapshot();
   } catch {
-    return createInitialSnapshot();
+    return createEmptySnapshot();
   }
 }
 
@@ -560,12 +190,11 @@ export class BookClubRepository {
 
   public async fetchSnapshot(): Promise<BookClubSnapshot> {
     if (this.supabase) {
-      const [profilesRes, clubsRes, membersRes, booksRes, discussionsRes, messagesRes, logsRes] =
+      const [profilesRes, clubsRes, membersRes, discussionsRes, messagesRes, logsRes] =
         await Promise.all([
           this.supabase.from('profiles').select('*'),
           this.supabase.from('book_clubs').select('*').order('created_at', { ascending: false }),
           this.supabase.from('club_members').select('*'),
-          this.supabase.from('club_books').select('*').order('created_at', { ascending: false }),
           this.supabase.from('chapter_discussions').select('*').order('chapter_number', { ascending: true }),
           this.supabase.from('discussion_messages').select('*').order('created_at', { ascending: true }),
           this.supabase.from('reading_logs').select('*'),
@@ -577,7 +206,7 @@ export class BookClubRepository {
         profiles: (profilesRes.data || []).map(mapProfileRow),
         clubs: (clubsRes.data || []).map(mapClubRow),
         members: (membersRes.data || []).map(mapMemberRow),
-        books: (booksRes.data || []).map(mapBookRow),
+        books: [],
         discussions: (discussionsRes.data || []).map(mapDiscussionRow),
         messages: (messagesRes.data || []).map(mapMessageRow),
         readingLogs: (logsRes.data || []).map(mapLogRow),
@@ -585,6 +214,43 @@ export class BookClubRepository {
     }
 
     return readLocalSnapshot();
+  }
+
+  public async fetchClubBooks(clubId: string): Promise<ClubBook[]> {
+    if (!this.supabase) {
+      return readLocalSnapshot().books.filter(
+        (book) =>
+          book.clubId === clubId &&
+          (book.status === 'current' || book.status === 'upcoming')
+      );
+    }
+
+    const { data, error } = await this.supabase
+      .from('club_books')
+      .select('*')
+      .eq('club_id', clubId)
+      .in('status', ['current', 'upcoming'])
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+    return (data || []).map(mapBookRow);
+  }
+
+  public async fetchCurrentClubBooks(): Promise<ClubBook[]> {
+    if (!this.supabase) {
+      return readLocalSnapshot().books.filter(
+        (book) => book.status === 'current' || book.status === 'upcoming'
+      );
+    }
+
+    const { data, error } = await this.supabase
+      .from('club_books')
+      .select('*')
+      .in('status', ['current', 'upcoming'])
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+    return (data || []).map(mapBookRow);
   }
 
   public subscribe(callbacks: RepositoryCallbacks): () => void {
@@ -750,6 +416,8 @@ export class BookClubRepository {
     };
   }): Promise<{ club: BookClub; member: ClubMember; book?: ClubBook | null }> {
     if (this.supabase) {
+      const user = await getAuthenticatedSupabaseUser(this.supabase);
+
       const slug = `${input.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Math.random().toString(36).slice(2, 6)}`;
       const { data: clubRow, error: clubErr } = await this.supabase
         .from('book_clubs')
@@ -758,7 +426,7 @@ export class BookClubRepository {
           slug,
           description: input.description,
           visibility: input.visibility,
-          created_by: input.createdBy,
+          created_by: user.id,
         })
         .select()
         .single();
@@ -766,7 +434,7 @@ export class BookClubRepository {
 
       const { data: memRow, error: memErr } = await this.supabase
         .from('club_members')
-        .insert({ club_id: clubRow.id, user_id: input.createdBy, role: 'host' })
+        .insert({ club_id: clubRow.id, user_id: user.id, role: 'host' })
         .select()
         .single();
       if (memErr) throw memErr;
@@ -784,7 +452,7 @@ export class BookClubRepository {
             cover_url: input.initialBook.coverUrl || null,
             external_library_book_id: input.initialBook.externalLibraryBookId || null,
             status: 'current',
-            created_by: input.createdBy,
+            created_by: user.id,
           })
           .select()
           .single();

@@ -166,6 +166,7 @@ class ClubStore {
   private teardownRealtime: (() => void) | null = null;
   /** Bumped on every start/stop so late fetch results from a previous session are ignored. */
   private generation = 0;
+  private bookRequestGeneration = 0;
   private shellKey = '';
 
   // Bound arrow functions so they can be passed straight to useSyncExternalStore.
@@ -267,6 +268,44 @@ class ClubStore {
     return saved;
   };
 
+  loadBooksForClub = async (clubId: string): Promise<void> => {
+    if (this.state.snapshot.books.some((book) => book.clubId === clubId)) return;
+
+    console.log("loadBooksForClub: ", this.state.snapshot.books, clubId);
+    const requestGeneration = ++this.bookRequestGeneration;
+    this.setState({
+      snapshot: { ...this.state.snapshot, books: [] },
+      loadError: null,
+    });
+
+    try {
+      const books = await this.requireRepo().fetchClubBooks(clubId);
+      if (requestGeneration !== this.bookRequestGeneration) return;
+      this.updateSnapshot((snapshot) => ({ ...snapshot, books }));
+    } catch (err: unknown) {
+      if (requestGeneration !== this.bookRequestGeneration) return;
+      this.setState({
+        loadError: err instanceof Error ? err.message : 'Unable to load books for this club',
+      });
+    }
+  };
+
+  loadCurrentClubBooks = async (): Promise<void> => {
+    const requestGeneration = ++this.bookRequestGeneration;
+    this.setState({ loadError: null });
+
+    try {
+      const books = await this.requireRepo().fetchCurrentClubBooks();
+      if (requestGeneration !== this.bookRequestGeneration) return;
+      this.updateSnapshot((snapshot) => ({ ...snapshot, books }));
+    } catch (err: unknown) {
+      if (requestGeneration !== this.bookRequestGeneration) return;
+      this.setState({
+        loadError: err instanceof Error ? err.message : 'Unable to load current club books',
+      });
+    }
+  };
+
   // ----- internals -----
 
   private setState(patch: Partial<ClubStoreState>): void {
@@ -331,6 +370,7 @@ class ClubStore {
 
   private stop(): void {
     this.generation += 1;
+    this.bookRequestGeneration += 1;
     this.teardownRealtimeConnection();
     this.setState({ isRealtimeConnected: false });
   }

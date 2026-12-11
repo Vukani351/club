@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppBar, Box, Button, CssBaseline, Tab, Tabs, ThemeProvider, Toolbar, Typography } from '@mui/material';
 import type { MfeHostEvent, MfeShellProps, MfeWorkspaceTab } from '../types/bookClub';
 import { folioMuiTheme } from '../theme/muiTheme';
@@ -26,10 +26,16 @@ export function BookClubMfe({
 
   const [activeTab, setActiveTab] = useState<MfeWorkspaceTab>('discussions');
   const [activeClubId, setActiveClubId] = useState<string>(initialClubId || '');
+  const libraryBookLookupStarted = useRef(false);
 
   // Choose a default club once the snapshot has loaded.
   useEffect(() => {
     if (state.loading) return;
+    if (initialLibraryBook && !initialClubId && !libraryBookLookupStarted.current) {
+      libraryBookLookupStarted.current = true;
+      void clubStore.loadCurrentClubBooks();
+      return;
+    }
     setActiveClubId((prev) => prev || resolveDefaultClubId(state.snapshot, { initialClubId, initialLibraryBook }));
   }, [state.loading, state.snapshot, initialClubId, initialLibraryBook]);
 

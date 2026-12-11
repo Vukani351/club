@@ -46,6 +46,11 @@ export function ClubWorkspaceEntry({
     () => snapshot.clubs.find((c) => c.id === selectedClubId) || snapshot.clubs[0],
     [snapshot.clubs, selectedClubId]
   );
+  useEffect(() => {
+    console.log("activeClub: ", activeClub)
+    if (activeClub) void clubStore.loadBooksForClub(activeClub.id);
+  }, [activeClub?.id]);
+
   const activeBook = useMemo(() => selectActiveBook(snapshot, activeClub), [snapshot, activeClub]);
   const activeBookDiscussions = useMemo(
     () => selectBookDiscussions(snapshot, activeClub, activeBook),
