@@ -188,3 +188,7 @@ Configure the shell's federation remote URL as:
 ```text
 https://<your-book-club-render-service>.onrender.com/assets/remoteEntry.js
 ```
+
+Render assigns the internal listening port through `$PORT`; the shell does not
+connect to port `3001` on Render. Port `3001` remains the local preview port,
+and the Render start command falls back to it only when `$PORT` is not set.

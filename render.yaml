@@ -3,7 +3,7 @@ services:
     name: book-club-mfe
     runtime: node
     buildCommand: npm ci && npm run build
-    startCommand: npm run preview -- --host 0.0.0.0 --port $PORT
+    startCommand: npm run preview -- --host 0.0.0.0 --port ${PORT:-3001}
     envVars:
       - key: VITE_MFE_SHELL_ORIGIN
         value: https://bookeeper-bey0.onrender.com

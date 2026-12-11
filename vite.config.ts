@@ -63,6 +63,7 @@ export default defineConfig(({ mode }) => {
       port: 3001,
       host: '0.0.0.0',
       cors,
+      allowedHosts: ['club-akv2.onrender.com'],
     },
   };
 });
