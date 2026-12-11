@@ -190,15 +190,11 @@ export class BookClubRepository {
 
   public async fetchSnapshot(): Promise<BookClubSnapshot> {
     if (this.supabase) {
-      const [profilesRes, clubsRes, membersRes, discussionsRes, messagesRes, logsRes] =
-        await Promise.all([
-          this.supabase.from('profiles').select('*'),
-          this.supabase.from('book_clubs').select('*').order('created_at', { ascending: false }),
-          this.supabase.from('club_members').select('*'),
-          this.supabase.from('chapter_discussions').select('*').order('chapter_number', { ascending: true }),
-          this.supabase.from('discussion_messages').select('*').order('created_at', { ascending: true }),
-          this.supabase.from('reading_logs').select('*'),
-        ]);
+      const [profilesRes, clubsRes, membersRes] = await Promise.all([
+        this.supabase.from('profiles').select('*'),
+        this.supabase.from('book_clubs').select('*').order('created_at', { ascending: false }),
+        this.supabase.from('club_members').select('*'),
+      ]);
 
       if (clubsRes.error) throw clubsRes.error;
 
@@ -207,13 +203,62 @@ export class BookClubRepository {
         clubs: (clubsRes.data || []).map(mapClubRow),
         members: (membersRes.data || []).map(mapMemberRow),
         books: [],
-        discussions: (discussionsRes.data || []).map(mapDiscussionRow),
-        messages: (messagesRes.data || []).map(mapMessageRow),
-        readingLogs: (logsRes.data || []).map(mapLogRow),
+        discussions: [],
+        messages: [],
+        readingLogs: [],
       };
     }
 
     return readLocalSnapshot();
+  }
+
+  public async fetchClubWorkspace(clubId: string): Promise<
+    Pick<BookClubSnapshot, 'books' | 'discussions' | 'messages' | 'readingLogs'>
+  > {
+    if (!this.supabase) {
+      const snapshot = readLocalSnapshot();
+      return {
+        books: snapshot.books.filter(
+          (book) =>
+            book.clubId === clubId &&
+            (book.status === 'current' || book.status === 'upcoming')
+        ),
+        discussions: snapshot.discussions.filter((discussion) => discussion.clubId === clubId),
+        messages: snapshot.messages.filter((message) => message.clubId === clubId),
+        readingLogs: snapshot.readingLogs.filter((log) => log.clubId === clubId),
+      };
+    }
+
+    const [booksRes, discussionsRes, messagesRes, logsRes] = await Promise.all([
+      this.supabase
+        .from('club_books')
+        .select('*')
+        .eq('club_id', clubId)
+        .in('status', ['current', 'upcoming'])
+        .order('created_at', { ascending: false }),
+      this.supabase
+        .from('chapter_discussions')
+        .select('*')
+        .eq('club_id', clubId)
+        .order('chapter_number', { ascending: true }),
+      this.supabase
+        .from('discussion_messages')
+        .select('*')
+        .eq('club_id', clubId)
+        .order('created_at', { ascending: true }),
+      this.supabase.from('reading_logs').select('*').eq('club_id', clubId),
+    ]);
+
+    const error =
+      booksRes.error || discussionsRes.error || messagesRes.error || logsRes.error;
+    if (error) throw error;
+
+    return {
+      books: (booksRes.data || []).map(mapBookRow),
+      discussions: (discussionsRes.data || []).map(mapDiscussionRow),
+      messages: (messagesRes.data || []).map(mapMessageRow),
+      readingLogs: (logsRes.data || []).map(mapLogRow),
+    };
   }
 
   public async fetchClubBooks(clubId: string): Promise<ClubBook[]> {

@@ -47,8 +47,7 @@ export function ClubWorkspaceEntry({
     [snapshot.clubs, selectedClubId]
   );
   useEffect(() => {
-    console.log("activeClub: ", activeClub)
-    if (activeClub) void clubStore.loadBooksForClub(activeClub.id);
+    if (activeClub) void clubStore.loadWorkspaceForClub(activeClub.id);
   }, [activeClub?.id]);
 
   const activeBook = useMemo(() => selectActiveBook(snapshot, activeClub), [snapshot, activeClub]);

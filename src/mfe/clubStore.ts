@@ -290,6 +290,31 @@ class ClubStore {
     }
   };
 
+  loadWorkspaceForClub = async (clubId: string): Promise<void> => {
+    const requestGeneration = ++this.bookRequestGeneration;
+    this.setState({
+      snapshot: {
+        ...this.state.snapshot,
+        books: [],
+        discussions: [],
+        messages: [],
+        readingLogs: [],
+      },
+      loadError: null,
+    });
+
+    try {
+      const workspace = await this.requireRepo().fetchClubWorkspace(clubId);
+      if (requestGeneration !== this.bookRequestGeneration) return;
+      this.updateSnapshot((snapshot) => ({ ...snapshot, ...workspace }));
+    } catch (err: unknown) {
+      if (requestGeneration !== this.bookRequestGeneration) return;
+      this.setState({
+        loadError: err instanceof Error ? err.message : 'Unable to load this club workspace',
+      });
+    }
+  };
+
   loadCurrentClubBooks = async (): Promise<void> => {
     const requestGeneration = ++this.bookRequestGeneration;
     this.setState({ loadError: null });

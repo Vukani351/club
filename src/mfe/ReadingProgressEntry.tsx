@@ -30,7 +30,7 @@ export function ReadingProgressEntry({
   const selectedClubId = clubId || pickedClubId || joinedClubs[0]?.id || '';
 
   useEffect(() => {
-    if (!state.loading && selectedClubId) void clubStore.loadBooksForClub(selectedClubId);
+    if (!state.loading && selectedClubId) void clubStore.loadWorkspaceForClub(selectedClubId);
   }, [selectedClubId, state.loading]);
 
   const club = snapshot.clubs.find((c) => c.id === selectedClubId);
