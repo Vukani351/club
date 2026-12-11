@@ -175,3 +175,16 @@ Verify that the tables are included in the Supabase Realtime publication and tha
 ### The federation remote cannot load
 
 Use `http://localhost:3001/assets/remoteEntry.js` during development, and ensure the remote and host allow the required origins. Rebuild after changes to `vite.config.ts` or federated exports.
+
+### Deploy the federation remote on Render
+
+The included `render.yaml` builds the MFE and serves it with Vite Preview. Set
+`VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the Render service, and keep
+`VITE_MFE_SHELL_ORIGIN=https://bookeeper-bey0.onrender.com` so the remote allows
+requests from the Library Shell.
+
+Configure the shell's federation remote URL as:
+
+```text
+https://<your-book-club-render-service>.onrender.com/assets/remoteEntry.js
+```

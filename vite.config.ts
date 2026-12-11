@@ -2,9 +2,13 @@ import { federation } from '@module-federation/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 
-export default defineConfig(() => {
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '');
+  const shellOrigin = env.VITE_MFE_SHELL_ORIGIN?.trim();
+  const cors = shellOrigin ? { origin: shellOrigin } : true;
+
   return {
     plugins: [
       react(),
@@ -51,14 +55,14 @@ export default defineConfig(() => {
     server: {
       port: 3001,
       host: '0.0.0.0',
-      cors: true,
+      cors,
       hmr: process.env.DISABLE_HMR !== 'true',
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },
     preview: {
       port: 3001,
       host: '0.0.0.0',
-      cors: true,
+      cors,
     },
   };
 });
