@@ -111,9 +111,9 @@ Without valid Supabase environment variables, the app starts in local preview mo
 
 | Command | Description |
 | --- | --- |
-| `npm run dev` | Start the standalone app and federation remote on port 3001 |
+| `npm run dev` | Start the development server in development mode |
 | `npm run build` | Create a production build in `dist/` |
-| `npm run preview` | Preview the production build |
+| `npm run preview` | Preview the production build in production mode |
 | `npm run lint` | Run TypeScript checks with `tsc --noEmit` |
 | `npm run clean` | Remove the `dist/` directory |
 
@@ -179,9 +179,9 @@ Use `http://localhost:3001/assets/remoteEntry.js` during development, and ensure
 ### Deploy the federation remote on Render
 
 The included `render.yaml` builds the MFE and serves it with Vite Preview. Set
-`VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the Render service, and keep
-`VITE_MFE_SHELL_ORIGIN=https://bookeeper-bey0.onrender.com` so the remote allows
-requests from the Library Shell.
+`VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the Render service. Production
+uses `VITE_MFE_PRODUCTION_SHELL_ORIGIN`; local development uses
+`VITE_MFE_SHELL_ORIGIN`.
 
 Configure the shell's federation remote URL as:
 

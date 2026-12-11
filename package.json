@@ -14,9 +14,9 @@
     "./types": "./src/types/bookClub.ts"
   },
   "scripts": {
-    "dev": "vite build && vite preview",
-    "build": "vite build",
-    "preview": "vite preview",
+    "dev": "vite --mode development",
+    "build": "vite build --mode production",
+    "preview": "vite preview --mode production",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit"
   },
