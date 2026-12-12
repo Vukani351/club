@@ -253,9 +253,26 @@ export class BookClubRepository {
       booksRes.error || discussionsRes.error || messagesRes.error || logsRes.error;
     if (error) throw error;
 
+    const books = (booksRes.data || []).map(mapBookRow);
+    const discussions = (discussionsRes.data || []).map(mapDiscussionRow);
+    const loadedBookIds = new Set(books.map((book) => book.id));
+    const missingBookIds = [...new Set(discussions.map((discussion) => discussion.bookId))]
+      .filter((bookId) => !loadedBookIds.has(bookId));
+
+    if (missingBookIds.length > 0) {
+      const { data: missingBooks, error: missingBooksError } = await this.supabase
+        .from('club_books')
+        .select('*')
+        .eq('club_id', clubId)
+        .in('id', missingBookIds);
+
+      if (missingBooksError) throw missingBooksError;
+      books.push(...(missingBooks || []).map(mapBookRow));
+    }
+
     return {
-      books: (booksRes.data || []).map(mapBookRow),
-      discussions: (discussionsRes.data || []).map(mapDiscussionRow),
+      books,
+      discussions,
       messages: (messagesRes.data || []).map(mapMessageRow),
       readingLogs: (logsRes.data || []).map(mapLogRow),
     };

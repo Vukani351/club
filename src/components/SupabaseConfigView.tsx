@@ -25,7 +25,7 @@ interface SupabaseConfigViewProps {
 
 const ENV_TEMPLATE = `VITE_SUPABASE_URL="https://your-project-ref.supabase.co"
 VITE_SUPABASE_ANON_KEY="your-supabase-anon-key"
-VITE_MFE_SHELL_ORIGIN="http://localhost:5173"`;
+VITE_MFE_SHELL_ORIGIN="http://localhost:8080"`;
 
 const RLS_SUMMARY_SQL = `-- Run full migration at: supabase/migrations/001_book_club_schema.sql
 -- Tables provisioned with Row Level Security (RLS):

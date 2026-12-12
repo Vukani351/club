@@ -111,7 +111,7 @@ Without valid Supabase environment variables, the app starts in local preview mo
 
 | Command | Description |
 | --- | --- |
-| `npm run dev` | Start the development server in development mode |
+| `npm run dev` | Build and serve the development federation remote on port 3001 |
 | `npm run build` | Create a production build in `dist/` |
 | `npm run preview` | Preview the production build in production mode |
 | `npm run lint` | Run TypeScript checks with `tsc --noEmit` |
@@ -181,7 +181,7 @@ Use `http://localhost:3001/assets/remoteEntry.js` during development, and ensure
 The included `render.yaml` builds the MFE and serves it with Vite Preview. Set
 `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the Render service. Production
 uses `VITE_MFE_PRODUCTION_SHELL_ORIGIN`; local development uses
-`VITE_MFE_SHELL_ORIGIN`.
+`VITE_MFE_SHELL_ORIGIN=http://localhost:8080`.
 
 Configure the shell's federation remote URL as:
 

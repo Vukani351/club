@@ -167,6 +167,7 @@ class ClubStore {
   /** Bumped on every start/stop so late fetch results from a previous session are ignored. */
   private generation = 0;
   private bookRequestGeneration = 0;
+  private loadedWorkspaceClubId: string | null = null;
   private shellKey = '';
 
   // Bound arrow functions so they can be passed straight to useSyncExternalStore.
@@ -271,7 +272,6 @@ class ClubStore {
   loadBooksForClub = async (clubId: string): Promise<void> => {
     if (this.state.snapshot.books.some((book) => book.clubId === clubId)) return;
 
-    console.log("loadBooksForClub: ", this.state.snapshot.books, clubId);
     const requestGeneration = ++this.bookRequestGeneration;
     this.setState({
       snapshot: { ...this.state.snapshot, books: [] },
@@ -292,20 +292,12 @@ class ClubStore {
 
   loadWorkspaceForClub = async (clubId: string): Promise<void> => {
     const requestGeneration = ++this.bookRequestGeneration;
-    this.setState({
-      snapshot: {
-        ...this.state.snapshot,
-        books: [],
-        discussions: [],
-        messages: [],
-        readingLogs: [],
-      },
-      loadError: null,
-    });
+    this.setState({ loadError: null });
 
     try {
       const workspace = await this.requireRepo().fetchClubWorkspace(clubId);
       if (requestGeneration !== this.bookRequestGeneration) return;
+      this.loadedWorkspaceClubId = clubId;
       this.updateSnapshot((snapshot) => ({ ...snapshot, ...workspace }));
     } catch (err: unknown) {
       if (requestGeneration !== this.bookRequestGeneration) return;
@@ -361,8 +353,16 @@ class ClubStore {
       .fetchSnapshot()
       .then((data) => {
         if (generation !== this.generation) return;
+        const workspace = this.loadedWorkspaceClubId
+          ? {
+              books: this.state.snapshot.books,
+              discussions: this.state.snapshot.discussions,
+              messages: this.state.snapshot.messages,
+              readingLogs: this.state.snapshot.readingLogs,
+            }
+          : {};
         this.setState({
-          snapshot: data,
+          snapshot: { ...data, ...workspace },
           loading: false,
           activeUserId: this.state.activeUserId || data.profiles[0]?.id || '',
         });

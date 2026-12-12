@@ -114,8 +114,15 @@ export function ClubDirectoryView({
           }}
         />
 
-        <Grid container spacing={2.5}>
-          {filteredClubs.map((club) => {
+        {filteredClubs.length === 0 ? (
+          <Paper variant="outlined" sx={{ p: 4, textAlign: 'center', borderRadius: 2 }}>
+            <Typography variant="h6" sx={{ fontFamily: 'var(--font-display)' }}>
+              No book clubs
+            </Typography>
+          </Paper>
+        ) : (
+          <Grid container spacing={2.5}>
+            {filteredClubs.map((club) => {
             const clubBook =
               books.find((b) => b.clubId === club.id && b.status === 'current') ||
               books.find((b) => b.clubId === club.id);
@@ -233,8 +240,9 @@ export function ClubDirectoryView({
                 </Paper>
               </Grid>
             );
-          })}
-        </Grid>
+            })}
+          </Grid>
+        )}
       </Stack>
     </Box>
   );

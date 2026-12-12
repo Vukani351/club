@@ -8,7 +8,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const shellOrigin = mode === 'production'
     ? env.VITE_MFE_PRODUCTION_SHELL_ORIGIN?.trim() || 'https://bookeeper-bey0.onrender.com'
-    : env.VITE_MFE_SHELL_ORIGIN?.trim() || 'http://localhost:5173';
+    : env.VITE_MFE_SHELL_ORIGIN?.trim() || 'http://localhost:8080';
   const cors = shellOrigin ? { origin: shellOrigin } : true;
 
   return {

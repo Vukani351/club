@@ -41,6 +41,7 @@ export function ClubWorkspaceEntry({
   // A new clubId from the host takes over the selection.
   useEffect(() => {
     setSelectedClubId(clubId ?? '');
+    setSelectedBookId('');
   }, [clubId]);
 
   const activeClub = useMemo(
