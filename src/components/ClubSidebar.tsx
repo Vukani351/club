@@ -96,7 +96,7 @@ export function ClubSidebar({
         borderBottom: { xs: '1px solid #E4E0D8', lg: 'none' },
         borderRight: { lg: '1px solid #E4E0D8' },
         bgcolor: '#FBF9F5',
-        display: 'flex',
+        display: { xs: 'none', lg: 'flex' },
         flexDirection: 'column',
         justifyContent: 'space-between',
       }}

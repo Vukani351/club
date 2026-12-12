@@ -67,6 +67,9 @@ export function ChapterRail({
       sx={{
         width: { xs: '100%', lg: 316 },
         flexShrink: 0,
+        height: { xs: '35vh', lg: 'auto' },
+        maxHeight: { xs: 320, lg: 'none' },
+        minHeight: { xs: 220, lg: 0 },
         borderBottom: { xs: '1px solid #E4E0D8', lg: 'none' },
         borderRight: { lg: '1px solid #E4E0D8' },
         bgcolor: '#FFFFFF',

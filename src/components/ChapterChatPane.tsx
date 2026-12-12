@@ -93,7 +93,7 @@ export function ChapterChatPane({
   const [revealedSpoilers, setRevealedSpoilers] = useState<Record<string, boolean>>({});
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const endRef = useRef<HTMLDivElement | null>(null);
+  const messagesViewportRef = useRef<HTMLDivElement | null>(null);
 
   const profileMap = useMemo(() => {
     const map = new Map<string, UserProfile>();
@@ -124,7 +124,10 @@ export function ChapterChatPane({
   }, [messages, discussion]);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    const viewport = messagesViewportRef.current;
+    if (viewport) {
+      viewport.scrollTo({ top: viewport.scrollHeight, behavior: 'smooth' });
+    }
   }, [threadMessages.length, discussion?.id]);
 
   if (!club || !book) {
@@ -192,9 +195,20 @@ export function ChapterChatPane({
   };
 
   return (
-    <Box component="main" sx={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, bgcolor: '#F8F6F1' }}>
+    <Box
+      component="main"
+      sx={{
+        flex: 1,
+        minWidth: 0,
+        minHeight: 0,
+        overflow: 'hidden',
+        display: 'flex',
+        flexDirection: 'column',
+        bgcolor: '#F8F6F1',
+      }}
+    >
       {/* Discussion Header */}
-      <Box sx={{ px: 3, py: 2.5, bgcolor: '#FFFFFF', borderBottom: '1px solid #E4E0D8' }}>
+      <Box sx={{ px: { xs: 2, sm: 3 }, py: 2, flexShrink: 0, bgcolor: '#FFFFFF', borderBottom: '1px solid #E4E0D8' }}>
         <Stack
           direction="row"
           sx={{
@@ -279,7 +293,7 @@ export function ChapterChatPane({
 
       {/* Messages Viewport or Spoiler Veil */}
       {shouldVeilSpoilers ? (
-        <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', p: 4 }}>
+        <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'center', p: 4 }}>
           <Paper
             variant="outlined"
             sx={{ maxWidth: 440, p: 3.5, textAlign: 'center', borderRadius: 2 }}
@@ -312,7 +326,17 @@ export function ChapterChatPane({
         </Box>
       ) : (
         <>
-          <Box sx={{ flex: 1, overflowY: 'auto', p: 3 }}>
+          <Box
+            ref={messagesViewportRef}
+            sx={{
+              flex: 1,
+              minHeight: 0,
+              overflowY: 'auto',
+              overscrollBehaviorY: 'contain',
+              WebkitOverflowScrolling: 'touch',
+              p: { xs: 2, sm: 3 },
+            }}
+          >
             <Stack spacing={2}>
               {threadMessages.length === 0 ? (
                 <Paper
@@ -466,12 +490,11 @@ export function ChapterChatPane({
                   );
                 })
               )}
-              <div ref={endRef} />
             </Stack>
           </Box>
 
           {/* Message Composer */}
-          <Box component="footer" sx={{ p: 2, bgcolor: '#FFFFFF', borderTop: '1px solid #E4E0D8' }}>
+          <Box component="footer" sx={{ p: 2, flexShrink: 0, bgcolor: '#FFFFFF', borderTop: '1px solid #E4E0D8' }}>
             {!isMember ? (
               <Paper
                 variant="outlined"

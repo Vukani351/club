@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Box } from '@mui/material';
+import { Box, FormControl, InputLabel, MenuItem, Select } from '@mui/material';
 import { ClubSidebar } from '../components/ClubSidebar';
 import { ChapterRail } from '../components/ChapterRail';
 import { ChapterChatPane } from '../components/ChapterChatPane';
@@ -59,6 +59,10 @@ export function ClubWorkspaceEntry({
       selectActiveBook(snapshot, activeClub)
     );
   }, [snapshot.books, activeClub, selectedBookId]);
+  const clubBooks = useMemo(
+    () => snapshot.books.filter((book) => book.clubId === activeClub?.id),
+    [snapshot.books, activeClub?.id]
+  );
 
   useEffect(() => {
     if (!activeBook) {
@@ -173,6 +177,7 @@ export function ClubWorkspaceEntry({
         sx={{
           flex: 1,
           minHeight: 0,
+          overflow: 'hidden',
           display: 'flex',
           flexDirection: { xs: 'column', lg: 'row' },
         }}
@@ -200,6 +205,33 @@ export function ClubWorkspaceEntry({
             )
           }
         />
+
+        <Box
+          sx={{
+            display: { xs: 'block', lg: 'none' },
+            px: 2,
+            py: 1.5,
+            bgcolor: '#FFFFFF',
+            borderBottom: '1px solid #E4E0D8',
+          }}
+        >
+          <FormControl size="small" fullWidth>
+            <InputLabel id="mobile-active-book-label">Current book</InputLabel>
+            <Select
+              labelId="mobile-active-book-label"
+              label="Current book"
+              value={activeBook?.id || ''}
+              disabled={!activeBook}
+              onChange={(event) => setSelectedBookId(event.target.value)}
+            >
+              {clubBooks.map((book) => (
+                <MenuItem key={book.id} value={book.id}>
+                  {book.title}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+        </Box>
 
         <ChapterRail
           activeBook={activeBook}
