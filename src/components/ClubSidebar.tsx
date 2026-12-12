@@ -33,10 +33,12 @@ interface ClubSidebarProps {
   readingLogs: ReadingLog[];
   profiles: UserProfile[];
   activeClubId: string;
+  activeBookId: string;
   currentUser: UserProfile;
   isShellControlled?: boolean;
   backendMode: BackendMode;
   onSelectClub: (clubId: string) => void;
+  onSelectBook: (bookId: string) => void;
   onSwitchUser: (userId: string) => void;
   onOpenJoinModal: () => void;
   onOpenAddBookModal: () => void;
@@ -51,10 +53,12 @@ export function ClubSidebar({
   readingLogs,
   profiles,
   activeClubId,
+  activeBookId,
   currentUser,
   isShellControlled = false,
   backendMode,
   onSelectClub,
+  onSelectBook,
   onSwitchUser,
   onOpenJoinModal,
   onOpenAddBookModal,
@@ -62,9 +66,11 @@ export function ClubSidebar({
   onOpenConfigTab,
 }: ClubSidebarProps) {
   const activeClub = clubs.find((c) => c.id === activeClubId) || clubs[0];
+  const clubBooks = books.filter((book) => book.clubId === activeClub?.id);
   const activeBook =
-    books.find((b) => b.clubId === activeClub?.id && b.status === 'current') ||
-    books.find((b) => b.clubId === activeClub?.id);
+    clubBooks.find((book) => book.id === activeBookId) ||
+    clubBooks.find((book) => book.status === 'current') ||
+    clubBooks[0];
 
   const clubMembers = members.filter((m) => m.clubId === activeClub?.id);
   const bookLogs = activeBook
@@ -170,9 +176,27 @@ export function ClubSidebar({
                 onClick={onOpenAddBookModal}
                 sx={{ fontSize: 12, minWidth: 0, px: 1, py: 0.25 }}
               >
-                Switch title
+                Add title
               </Button>
             </Stack>
+
+            {clubBooks.length > 1 && (
+              <FormControl size="small" fullWidth sx={{ mb: 1.5 }}>
+                <InputLabel id="active-book-label">Switch title</InputLabel>
+                <Select
+                  labelId="active-book-label"
+                  label="Switch title"
+                  value={activeBook?.id || ''}
+                  onChange={(event) => onSelectBook(event.target.value)}
+                >
+                  {clubBooks.map((book) => (
+                    <MenuItem key={book.id} value={book.id}>
+                      {book.title}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            )}
 
             {activeBook ? (
               <Stack spacing={1.75}>

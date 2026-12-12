@@ -32,6 +32,7 @@ export function ClubWorkspaceEntry({
   const { snapshot } = state;
 
   const [selectedClubId, setSelectedClubId] = useState(clubId ?? '');
+  const [selectedBookId, setSelectedBookId] = useState('');
   const [activeDiscussionId, setActiveDiscussionId] = useState('');
   const [showJoinClub, setShowJoinClub] = useState(false);
   const [showAddBook, setShowAddBook] = useState(false);
@@ -50,7 +51,21 @@ export function ClubWorkspaceEntry({
     if (activeClub) void clubStore.loadWorkspaceForClub(activeClub.id);
   }, [activeClub?.id]);
 
-  const activeBook = useMemo(() => selectActiveBook(snapshot, activeClub), [snapshot, activeClub]);
+  const activeBook = useMemo(() => {
+    const clubBooks = snapshot.books.filter((book) => book.clubId === activeClub?.id);
+    return (
+      clubBooks.find((book) => book.id === selectedBookId) ||
+      selectActiveBook(snapshot, activeClub)
+    );
+  }, [snapshot.books, activeClub, selectedBookId]);
+
+  useEffect(() => {
+    if (!activeBook) {
+      setSelectedBookId('');
+      return;
+    }
+    setSelectedBookId((current) => current || activeBook.id);
+  }, [activeBook?.id]);
   const activeBookDiscussions = useMemo(
     () => selectBookDiscussions(snapshot, activeClub, activeBook),
     [snapshot, activeClub, activeBook]
@@ -168,10 +183,12 @@ export function ClubWorkspaceEntry({
           readingLogs={snapshot.readingLogs}
           profiles={snapshot.profiles}
           activeClubId={activeClub?.id || ''}
+          activeBookId={activeBook?.id || ''}
           currentUser={currentUser}
           isShellControlled={embedded || Boolean(shellUser?.id)}
           backendMode={clubStore.getBackendMode()}
           onSelectClub={handleSelectClub}
+          onSelectBook={setSelectedBookId}
           onSwitchUser={(uid) => clubStore.setActiveUser(uid)}
           onOpenJoinModal={() => setShowJoinClub(true)}
           onOpenAddBookModal={() => setShowAddBook(true)}
